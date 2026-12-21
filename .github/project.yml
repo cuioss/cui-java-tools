@@ -6,8 +6,8 @@ release:
   create-github-release: true
 
 maven-build:
-  java-versions: '["21","25","27"]'
-  java-version: '21'
+  java-versions: '["25","27"]'
+  java-version: '25'
   enable-snapshot-deploy: true
   maven-profiles-snapshot: 'release-snapshot,javadoc'
   maven-profiles-release: 'release,javadoc'
