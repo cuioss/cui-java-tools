@@ -27,7 +27,6 @@ github-automation:
 
 consumers:
   - cuioss-parent-pom:version.cui.java.tools
-  - nifi-extensions:version.cui.java.tools
 
 dependency-propagation:
   group-id: de.cuioss
