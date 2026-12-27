@@ -35,6 +35,13 @@
              default derived from the artifactId ('de.cuioss.cui-java-tools') is not a
              valid module name and the build fails. Ignored at runtime for this modular jar. -->
         <maven.jar.plugin.automatic.module.name>de.cuioss.java.tools</maven.jar.plugin.automatic.module.name>
+        <!-- This library is compiled for Java 21 (class file version 65), below the Java 25
+             baseline of the parent, so that applications on a Java 21 runtime (Apache NiFi 2.x,
+             for example) can use it. The build itself still needs JDK 25 or later.
+             cui.rewrite.java.level keeps the pre-commit OpenRewrite run at the same level:
+             without it the run would raise maven.compiler.release back to 25. -->
+        <maven.compiler.release>21</maven.compiler.release>
+        <cui.rewrite.java.level>21</cui.rewrite.java.level>
     </properties>
 
     <issueManagement>
