@@ -22,7 +22,12 @@ on:
     types: [closed]
     paths:
       - '.github/project.yml'
+  workflow_dispatch:
 ```
+
+Merging the PR publishes only when `release.current-version` changed and no tag for that version
+exists; the central guard refuses every other `project.yml` change. A `workflow_dispatch` run has no
+such guard and always publishes.
 
 So this skill never runs Maven release goals by hand. Its job is to produce and merge the
 correct `project.yml` change; the reusable `cuioss-organization` release workflow
@@ -83,9 +88,7 @@ git checkout main && git pull --ff-only origin main
 
 ### Step 4 — Create the release branch
 
-Branch name uses the `chore/` prefix (required — the Maven CI workflow only triggers on
-`main`, `feature/*`, `fix/*`, `chore/*`, `release/*`, `dependabot/**`; other prefixes skip
-the `build` check and block auto-merge):
+Branch name uses the `chore/` prefix:
 
 ```bash
 git checkout -b chore/release_<version>
@@ -131,8 +134,8 @@ If using a scheduled/loop wait, poll roughly every couple of minutes up to ~8 mi
 
 - If a check fails, read the failing run's log (`gh run view <id> --log-failed`), fix the
   cause on the branch, push, and re-wait. **Never** merge a red PR.
-- If the Gemini reviewer or a human leaves comments (`gh pr view <pr#> --comments`), address
-  them on the branch per the repo's PR-comment protocol in `CLAUDE.md`: reply to and resolve
+- If a review bot or a human leaves comments (`gh pr view <pr#> --comments`), address
+  them on the branch per the repo's review-comment rules in `AGENTS.md`: reply to and resolve
   every comment; ask the user when uncertain.
 - Re-run Step 7 after any push.
 
@@ -141,8 +144,16 @@ If using a scheduled/loop wait, poll roughly every couple of minutes up to ~8 mi
 Once checks are green and comments resolved:
 
 ```bash
-gh pr merge <pr#> --repo cuioss/cui-java-tools --squash --delete-branch
+gh pr merge <pr#> --repo cuioss/cui-java-tools --squash
 ```
+
+`main` has a merge queue, so this enqueues the PR (`--delete-branch` is rejected; the queue
+deletes the head branch). Poll until the PR reports `MERGED` before looking for the release run:
+
+```bash
+gh pr view <pr#> --repo cuioss/cui-java-tools --json state --jq .state
+```
+
 Merging this PR (it touches `.github/project.yml`) fires `release.yml` automatically — do
 **not** dispatch the release manually unless the auto-trigger demonstrably did not fire.
 
